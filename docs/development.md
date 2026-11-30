@@ -1,0 +1,143 @@
+# Development
+
+This document is for contributors.
+The [readme](../README.md) describes the usage and the commands that most developers need.
+
+## Architecture
+
+The repository has three Maven modules (artifact prefix `tools.vitruv.neojoin.vitruv`, Java package `tools.vitruv.neojoin.vitruv`).
+`generator` runs at build time of a Vitruvius project, `views` and `change` are the runtime of the generated view types.
+
+```
+views/      src/main/java/.../views/{operations,bindings,conditions,impl,internal}
+generator/  src/main/java/.../generator/{backend,backend/description,tools}, src/main/jte
+change/     src/main/java/.../change/{correspondence,impl}, src/main/ecore, workflow/generate.mwe2
+```
+
+### Generator Pipeline
+
+1. A user build runs the `xtext-maven-plugin` with a setup that extends `NeoJoinStandaloneSetup` from the NeoJoin repository.
+   `NeoJoinVitruvBuildSetup` is that setup.
+   It overrides the injection module (`Modules.override`) with three bindings: `IGenerator` to `NeoJoinVitruvGenerator`, `QueryModelExpressionTypeConfiguration` to `GeneratedQueryModelExpressionTypeConfiguration` and `SourceTypeRegistryInitialization` to `GeneratorBackedSourceTypeRegistryInitialization`.
+2. `NeoJoinVitruvGenerator` parses a `.nj` file with NeoJoin's `Parser` into the AQR (the abstract query representation of NeoJoin).
+   It generates the Ecore meta-model and the genmodel of the view type with NeoJoin's `MetaModelGenerator`, then the Java sources.
+3. `ViewTypeExpressionSourceGenerator` generates the source of the class that holds the Xbase expressions of the query (one method per expression, compiled by Xtext's `JvmModelGenerator`).
+   It implements `ExpressionResolver`, which maps an expression to its method name and to the Ecore feature that it accesses.
+4. `ViewTypeSourceGenerator` builds a description object (`backend/description/*Description`, for example `JoinDescription`) for each operation from the AQR.
+   It renders them with the jte templates in `generator/src/main/jte` (`ViewType.jte`, `Root.jte`, `Project.jte`, `Declaration.jte` and so on) into the view type class.
+   The jte-maven-plugin compiles the templates in the phase `generate-sources`.
+5. The generated classes use the operations of the `views` module.
+   `AggregateEcoreGenerator` replaces the MWE2 `EcoreGenerator` in the workflow of a user module, because the meta-models that the workflow has to generate code for are not known when the workflow is written: it runs one `EcoreGenerator` for each genmodel in a folder.
+
+Do not edit generated files (`target/generated-sources/**`, the classes of the `view_id` model).
+Change the jte templates or `view_id.ecore` and `view_id.genmodel` and rebuild.
+
+### Views Module
+
+The module defines the operations that a generated view type is composed of, and `OperationBasedViewType`, a Vitruvius `ViewType` that executes them.
+`Root` is the root of the structure and manages the root elements of a view.
+The origin operations select the origin objects: `Source` (all objects of a class), `Filter` (a condition), `Join` (inner or left join with another origin operation).
+`Project` turns the result of an origin operation into view objects of a class.
+The feature operations do the same for the features of a view class: `FeatureSource` (a feature path of an origin object), `FeatureTransform` (an arbitrary function, used for Xbase expressions) and `FeatureProject` (the view feature).
+`bindings/` hold the values that flow between the operations, `conditions/` the filter conditions, and `internal/` the views and resource access that the operations use.
+The generated `doGet_...` methods compute a feature value, and the `doPut_...` methods propagate a change of the view back (see "Generated Code" in the readme).
+
+There are two interfaces named `ViewCorrespondences`: `views/ViewCorrespondences` (and `EditableViewCorrespondences`, implemented in `views/impl`) offers the correspondences of a view to the operations, and `change/correspondence/ViewCorrespondences` is used for change propagation.
+
+### Change Module
+
+`ViewBasedChangePropagationSpecificationAdapter` wraps a change propagation specification (for example generated from Reactions) that is written against view types, so that Vitruvius can use it on the origin models.
+`ViewChangePropagationSpecificationAdapterFactory` creates it for a source view type, a target view type, or both.
+`ChangeSpecificationAwareViewType` is the base class of the generated view types.
+`ConformingMetamodelChangePropagationSpecification` is a change propagation specification between meta-models that conform.
+
+A change propagation specification stores correspondences between view objects, but views are temporary, so their objects must not end up in the persistent correspondence model.
+The adapter therefore translates the correspondences with a `CorrespondenceTranslationStrategy`, selected by `CorrespondenceTranslation` (default `VIEW_ID`):
+
+| Strategy                                                                 | What the persistent correspondences refer to                                                                                                                                      |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VIEW_ID` (`ViewIdCorrespondenceTranslationStrategyImpl`)                | `ViewId` elements of the `view_id` model. Each element holds the hierarchical ID of a view object. The model is stored as consistency metadata (`views/<view type name>.viewid`). |
+| `ORIGIN_ELEMENTS` (`OriginElementCorrespondenceTranslationStrategyImpl`) | The origin objects of the view objects. Needs access to the elements of the V-SUM, hence "internal".                                                                              |
+| `NONE` (`PassthroughCorrespondenceTranslationStrategyImpl`)              | The view objects themselves. Needed when specifications are nested.                                                                                                               |
+
+The `view_id` model (`change/src/main/ecore/view_id.ecore`, namespace URI `http://vitruv.tools/neojoin/vitruv/view_id`) has the classes `ViewIdModel` (contains the `ViewId` elements) and `ViewId` (attribute `hierarchicalId`).
+The `exec-maven-plugin` runs `change/workflow/generate.mwe2` in the phase `generate-sources` to generate its EMF code; see [Snapshots and Jar Metadata](snapshots-and-jar-metadata.md) for the generated files.
+
+## Build
+
+Requirements: JDK 21 (`maven.compiler.release` in the root `pom.xml`).
+The wrapper `./mvnw` uses Maven 3.9.16.
+
+```sh
+./mvnw verify                                     # build and test all modules
+./mvnw test -pl views -Dtest=JoinTest             # a single test class in one module
+./mvnw test -pl generator -am -Dtest=ViewTypeSourceGeneratorTest -Dsurefire.failIfNoSpecifiedTests=false
+```
+
+The build resolves Vitruvius from Maven Central and the NeoJoin `0.1.0-SNAPSHOT` artifacts from the Maven Central snapshot repository, which the parent POM declares with snapshots enabled.
+When a module is built alone with `-pl`, its sibling modules must be installed first (`./mvnw install -DskipTests`); otherwise their SNAPSHOT jars are not found.
+
+### Building Against an Unpublished NeoJoin Change
+
+The NeoJoin snapshots on Maven Central are the nightly state of the NeoJoin `main` branch.
+To build against a NeoJoin change that is not published, run `./mvnw install -DskipTests` in the NeoJoin repository and then build here.
+Use a separate local Maven repository (`-Dmaven.repo.local=<directory>` for both builds) so that the installed snapshot does not hide the published ones in `~/.m2`.
+
+The extension points of NeoJoin that this repository uses (`NeoJoinStandaloneSetup`, `QueryModelExpressionTypeConfiguration`, `SourceTypeRegistryInitialization`, `Parser`, `ExpressionHelper`, `MetaModelGenerator` and the AQR records) belong to the NeoJoin repository.
+A change that needs a different NeoJoin API is made there.
+
+## Conventions
+
+- Formatting is set in `.editorconfig` and `checkstyle.xml`: 4 spaces (2 for YAML and `pom.xml`), line length 120, UTF-8, LF, final newline, no trailing whitespace, no wildcard imports (also no static ones).
+- The code was formatted once with `google-java-format --aosp` (4 spaces, continuation 8, wraps at 100).
+  Run it on changed files if your IDE has no formatter set up.
+  It indents continuation lines of `switch` and lambdas by 8 where Checkstyle expects 4; adjust these by hand, otherwise Checkstyle reports Indentation warnings.
+- Checkstyle is optional in the build; see "Code Style" in the readme for the commands.
+  `checkstyle.xml` is an identical copy of the configuration of the other NeoJoin repositories.
+  A method with an Xtend operator name, or a declaration that cannot be moved without changing behavior, carries a comment `// CHECKSTYLE.SUPPRESS: <Check> for +N lines` that suppresses the check for the next N lines.
+  Javadoc is not required.
+- Null-safety annotations come from JSpecify (`@NonNull`, as in `NeoJoinVitruvBuildSetup`).
+- Interfaces have their implementations in `impl/` packages; internal API is in `internal/`.
+- Plugin versions (surefire, dependency, jte, enforcer) are managed in the root POM; the POMs of the modules have no plugin versions.
+- Commits that only change the formatting are listed in `.git-blame-ignore-revs`, see the readme.
+
+## Testing
+
+Every behavior change needs tests in the affected module (JUnit Jupiter assertions and Mockito).
+Not every operation has a test class of its own.
+
+- `views`: one test class per operation under `operations/` that extends `AbstractOperationTest` (`SourceTest`, `RootTest`, `ProjectTest`, `FilterTest`, `JoinTest`, `FeatureSourceTest`, `FeatureProjectTest`), `IntegratedOperationsTest` for operations used together, `OperationBasedViewTypeTest` and `EditableViewCorrespondencesImplTest`.
+- `generator`: `ViewTypeSourceGeneratorTest` (extends `AbstractGeneratorTest`) parses a query against the restaurant and review page test meta-models, generates the view type source and compiles it with `javax.tools.JavaCompiler`.
+  `NeoJoinVitruvGeneratorTest` runs the generator that a Maven build uses (`NeoJoinVitruvGenerator`) on a query over a source meta-model with generated Java classes and compiles the result, because the expression methods that NeoJoin infers (for example their parameters) must fit the generated view type.
+- `change`: `ViewBasedChangePropagationSpecificationAdapterTest` and `ViewBasedChangePropagationSpecificationAdapterFactoryTest`.
+
+## CI and Snapshots
+
+The workflow `.github/workflows/ci.yml` builds and tests on Linux, macOS and Windows, checks the code style and runs the SonarQube analysis.
+This repository has no release, only snapshots on the Maven Central snapshot repository, which removes snapshots after 90 days without an update; the nightly run prevents that by deploying the snapshots of this repository after the builds of all platforms succeeded. [Snapshots and Jar Metadata](snapshots-and-jar-metadata.md) describes the deployment and the jar metadata.
+
+## Dependencies
+
+- Vitruvius versions are `vitruv.version` and `vitruv-change.version` in the root `pom.xml`; the parent POM is `tools.vitruv:parent`.
+- NeoJoin artifacts (`tools.vitruv.neojoin.model`, `.common`, `.frontend.language`, `.transformation.emf`) have the version `neojoin.version` (`0.1.0-SNAPSHOT`, the nightly snapshot of NeoJoin `main`), so the build can change without a change here.
+- The build runs the `requireUpperBoundDeps` rule of the `maven-enforcer-plugin` (root `pom.xml`).
+  It fails when a dependency is resolved to a lower version than one that another dependency asks for (Maven picks the nearest version, not the highest).
+  In that case, manage the version in the root `pom.xml`.
+  Use the version that the `pom.xml` of NeoJoin manages for the same artifact, with two exceptions that follow the Vitruvius version:
+  - Xtext and Xtend are 2.44.0 here (NeoJoin uses 2.42.0), because `tools.vitruv.change.utils` of the Vitruvius version used here needs `xtend.lib.macro` 2.44.0.
+  - The Eclipse platform pins (`core.*`, `equinox.*`, `osgi`) are raised together with the Vitruvius version, as `requireUpperBoundDeps` reports.
+- `.github/dependabot.yml` ignores `org.eclipse.xtext:*` and `org.eclipse.xtend:*`, because Dependabot would raise Xtext above the version that Vitruvius needs, and `org.antlr:antlr-runtime`: NeoJoin's Xtext 2.42 parsers need the 3.2 runtime (3.5 removed `Token.EOF_TOKEN`, which they use).
+  Dependabot does not propose an ignored update again.
+  Trigger: when the Vitruvius version is raised, run `./mvnw verify`, raise the Eclipse platform pins that the enforcer reports and revisit the rule.
+
+## Issues and Pull Requests
+
+The scheme is the same as in the NeoJoin repository, without its component areas.
+
+- Issue types: Bug, Feature or Task (issues only).
+- Labels: `area: build`, `area: docs` or `area: tests` where they fit (work in the repository's own single area needs no area label), `refactoring`, `breaking change`, `dependencies` (Dependabot sets it), `status: blocked` or `status: needs discussion` for open items, and `good first issue`.
+  The release notes (`.github/release.yml`) list pull requests with `breaking change` and `dependencies` separately.
+  Labels are not used for what the issue type or the close reason says (bug, feature, duplicate, not planned).
+- Milestones go on issues only. A pull request that closes an issue gets none, because the milestone would count the same change twice.
+- Pull requests use `.github/PULL_REQUEST_TEMPLATE.md`.
+  They are squash-merged, so the pull request title becomes the commit subject: a short imperative subject, with `(#NNN)` appended on merge.
