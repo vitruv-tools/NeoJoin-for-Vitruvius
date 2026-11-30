@@ -24,6 +24,7 @@ updates:
   ignore:
   - dependency-name: "org.eclipse.xtext:*"
   - dependency-name: "org.eclipse.xtend:*"
+  - dependency-name: "org.antlr:antlr-runtime" # Xtext 2.42 (NeoJoin's language) requires the ANTLR runtime [3.2.0,3.2.1); its generated parsers use Token.EOF_TOKEN, which 3.5 removed
   groups:
     ecore:
       patterns:
