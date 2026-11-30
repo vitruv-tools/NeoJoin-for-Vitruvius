@@ -30,7 +30,7 @@ The `tools.vitruv.neojoin.vitruv.views` module (directory `views`) defines a set
 Aggregation (for example `group by`) is not supported.
 
 The `tools.vitruv.neojoin.vitruv.change` module (directory `change`) defines the needed utilities to use views during change propagation.
-The heart of this is the `ViewBasedChangePropagationSpecificationAdapter`, constructed using a factory, that wraps two views and a change propagation specification using those views.
+The heart of this is the `ViewBasedChangePropagationSpecificationAdapter`, constructed using a factory, that wraps up to two views (source and target) and a change propagation specification using those views.
 For example, one can define a reaction that reacts to changes in a view and modifies another view.
 
 The architecture of the modules is described in [Development](docs/development.md).
@@ -70,7 +70,7 @@ For each query file `<name>.nj` with `export <package> to "<namespace URI>"`, th
 - the meta-model of the view type as `ecore/<package>/<name>.ecore` and `ecore/<package>/<name>.genmodel`.
   The MWE2 workflow generates the EMF classes from the genmodel.
 
-The view type meta-model has a root class that contains a reference for each class of the view type, named after the class with a lowercase first letter and an `s` (`things` for `Thing`); see the [NeoJoin readme](https://github.com/vitruv-tools/NeoJoin#implicit-classes-and-the-root-class) for the rules of the view type meta-model.
+The view type meta-model has a root class that contains a reference for each non-abstract class of the view type, named after the class with a lowercase first letter and an `s` (`things` for `Thing`); see the [NeoJoin readme](https://github.com/vitruv-tools/NeoJoin#implicit-classes-and-the-root-class) for the rules of the view type meta-model.
 
 The generator cannot invert the Xbase expressions of a query automatically.
 To invert such an expression, extend the generated view type class and override the generated method `doPut_<Class>_feature_<n>`, where `<Class>` is the class of the view type and `<n>` the zero-based index of the feature in the body of its query.
@@ -145,7 +145,7 @@ Requirements: JDK 21+.
 ```
 
 The build resolves the NeoJoin artifacts it depends on from the Maven Central snapshot repository, which the NeoJoin repository updates with every nightly build.
-The nightly build deploys the snapshots of this repository (group `tools.vitruv`, artifact IDs `tools.vitruv.neojoin.vitruv.*`, version `0.1.0-SNAPSHOT`) to the same repository, `https://central.sonatype.com/repository/maven-snapshots/`. GitHub Actions also builds and tests it on Linux, macOS and Windows.
+The nightly build deploys the snapshots of this repository (group `tools.vitruv`, artifact IDs `tools.vitruv.neojoin.vitruv` and `tools.vitruv.neojoin.vitruv.*`, version `0.1.0-SNAPSHOT`) to the same repository, `https://central.sonatype.com/repository/maven-snapshots/`. GitHub Actions also builds and tests it on Linux, macOS and Windows.
 We use [SonarQube](https://sonarcloud.io/project/overview?id=vitruv-tools_NeoJoin-for-Vitruvius) to analyze our Maven projects.
 The snapshot deployment and the metadata in the jars are described in [Snapshots and Jar Metadata](docs/snapshots-and-jar-metadata.md).
 Architecture, conventions, tests, dependencies and the contribution workflow are described in [Development](docs/development.md).

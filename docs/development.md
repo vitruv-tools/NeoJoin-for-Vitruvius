@@ -20,7 +20,7 @@ change/     src/main/java/.../change/{correspondence,impl}, src/main/ecore, work
    `NeoJoinVitruvBuildSetup` is that setup.
    It overrides the injection module (`Modules.override`) with three bindings: `IGenerator` to `NeoJoinVitruvGenerator`, `QueryModelExpressionTypeConfiguration` to `GeneratedQueryModelExpressionTypeConfiguration` and `SourceTypeRegistryInitialization` to `GeneratorBackedSourceTypeRegistryInitialization`.
 2. `NeoJoinVitruvGenerator` parses a `.nj` file with NeoJoin's `Parser` into the AQR (the abstract query representation of NeoJoin).
-   It generates the Ecore meta-model and the genmodel of the view type with NeoJoin's `MetaModelGenerator`, then the Java sources.
+   It generates the Ecore meta-model of the view type with NeoJoin's `MetaModelGenerator`, builds the genmodel itself (`createGenModel`), then generates the Java sources.
 3. `ViewTypeExpressionSourceGenerator` generates the source of the class that holds the Xbase expressions of the query (one method per expression, compiled by Xtext's `JvmModelGenerator`).
    It implements `ExpressionResolver`, which maps an expression to its method name and to the Ecore feature that it accesses.
 4. `ViewTypeSourceGenerator` builds a description object (`backend/description/*Description`, for example `JoinDescription`) for each operation from the AQR.
@@ -75,7 +75,7 @@ The wrapper `./mvnw` uses Maven 3.9.16.
 ```
 
 The build resolves Vitruvius from Maven Central and the NeoJoin `0.1.0-SNAPSHOT` artifacts from the Maven Central snapshot repository, which the parent POM declares with snapshots enabled.
-When a module is built alone with `-pl`, its sibling modules must be installed first (`./mvnw install -DskipTests`); otherwise their SNAPSHOT jars are not found.
+When a module is built alone with `-pl`, its sibling modules must be installed first (`./mvnw install -DskipTests`), or add `-am` so that Maven builds them from the working tree; otherwise their SNAPSHOT jars are not found.
 
 ### Building Against an Unpublished NeoJoin Change
 
@@ -88,13 +88,13 @@ A change that needs a different NeoJoin API is made there.
 
 ## Conventions
 
-- Formatting is set in `.editorconfig` and `checkstyle.xml`: 4 spaces (2 for YAML and `pom.xml`), line length 120, UTF-8, LF, final newline, no trailing whitespace, no wildcard imports (also no static ones).
+- Formatting is set in `.editorconfig` and `checkstyle.xml`: 4 spaces (2 for YAML and `pom.xml`), line length 120, UTF-8, final newline, no trailing whitespace, no wildcard imports (also no static ones).
 - The code was formatted once with `google-java-format --aosp` (4 spaces, continuation 8, wraps at 100).
   Run it on changed files if your IDE has no formatter set up.
   It indents continuation lines of `switch` and lambdas by 8 where Checkstyle expects 4; adjust these by hand, otherwise Checkstyle reports Indentation warnings.
 - Checkstyle is optional in the build; see "Code Style" in the readme for the commands.
   `checkstyle.xml` is an identical copy of the configuration of the other NeoJoin repositories.
-  A method with an Xtend operator name, or a declaration that cannot be moved without changing behavior, carries a comment `// CHECKSTYLE.SUPPRESS: <Check> for +N lines` that suppresses the check for the next N lines.
+  A declaration that cannot be moved without changing behavior carries a comment `// CHECKSTYLE.SUPPRESS: <Check> for +N lines` that suppresses the check for the next N lines.
   Javadoc is not required.
 - Null-safety annotations come from JSpecify (`@NonNull`, as in `NeoJoinVitruvBuildSetup`).
 - Interfaces have their implementations in `impl/` packages; internal API is in `internal/`.
@@ -123,12 +123,13 @@ This repository has no release, only snapshots on the Maven Central snapshot rep
 - The build runs the `requireUpperBoundDeps` rule of the `maven-enforcer-plugin` (root `pom.xml`).
   It fails when a dependency is resolved to a lower version than one that another dependency asks for (Maven picks the nearest version, not the highest).
   In that case, manage the version in the root `pom.xml`.
-  Use the version that the `pom.xml` of NeoJoin manages for the same artifact, with two exceptions that follow the Vitruvius version:
+  Where the `pom.xml` of NeoJoin manages the same artifact, use its version, with two exceptions that follow the Vitruvius version (the other pins are not managed by NeoJoin):
   - Xtext and Xtend are 2.44.0 here (NeoJoin uses 2.42.0), because `tools.vitruv.change.utils` of the Vitruvius version used here needs `xtend.lib.macro` 2.44.0.
   - The Eclipse platform pins (`core.*`, `equinox.*`, `osgi`) are raised together with the Vitruvius version, as `requireUpperBoundDeps` reports.
 - `.github/dependabot.yml` ignores `org.eclipse.xtext:*` and `org.eclipse.xtend:*`, because Dependabot would raise Xtext above the version that Vitruvius needs, and `org.antlr:antlr-runtime`: NeoJoin's Xtext 2.42 parsers need the 3.2 runtime (3.5 removed `Token.EOF_TOKEN`, which they use).
   Dependabot does not propose an ignored update again.
-  Trigger: when the Vitruvius version is raised, run `./mvnw verify`, raise the Eclipse platform pins that the enforcer reports and revisit the rule.
+  Trigger for Xtext and Xtend: when the Vitruvius version is raised, run `./mvnw verify`, raise the Eclipse platform pins that the enforcer reports and revisit the rule.
+  Trigger for ANTLR: when NeoJoin moves to an Xtext version whose generated parsers work with a newer ANTLR runtime; change the pin here together with NeoJoin's.
 
 ## Issues and Pull Requests
 
