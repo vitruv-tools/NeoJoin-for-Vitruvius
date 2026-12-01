@@ -66,10 +66,10 @@ The `exec-maven-plugin` runs `change/workflow/generate.mwe2` in the phase `gener
 ## Build
 
 Requirements: JDK 21 (`maven.compiler.release` in the root `pom.xml`).
-The wrapper `./mvnw` uses Maven 3.9.16.
 
 ```sh
 ./mvnw verify                                     # build and test all modules
+./mvnw verify -P coverage                         # also writes the JaCoCo reports
 ./mvnw test -pl views -Dtest=JoinTest             # a single test class in one module
 ./mvnw test -pl generator -am -Dtest=ViewTypeSourceGeneratorTest -Dsurefire.failIfNoSpecifiedTests=false
 ```
@@ -103,7 +103,7 @@ A change that needs a different NeoJoin API is made there.
 
 ## Testing
 
-Every behavior change needs tests in the affected module (JUnit Jupiter assertions and Mockito). The surefire `argLine` of `views` and `change` registers the Mockito agent and starts with `@{argLine}`, so that the JaCoCo agent of the profile `coverage` is kept (the root `pom.xml` defines `argLine` empty for the builds without the profile).
+Every behavior change needs tests in the affected module (JUnit Jupiter assertions and Mockito). 
 Not every operation has a test class of its own.
 
 - `views`: one test class per operation under `operations/` that extends `AbstractOperationTest` (`SourceTest`, `RootTest`, `ProjectTest`, `FilterTest`, `JoinTest`, `FeatureSourceTest`, `FeatureProjectTest`), `IntegratedOperationsTest` for operations used together, `OperationBasedViewTypeTest` and `EditableViewCorrespondencesImplTest`.
@@ -118,18 +118,15 @@ This repository has no release, only snapshots on the Maven Central snapshot rep
 
 ## Dependencies
 
-- Every module declares the libraries whose classes its code imports and no others (versions are managed in the root `pom.xml`); `./mvnw dependency:analyze` lists the differences. It reports `tools.vitruv.framework.p2wrappers.*` wrongly (the same classes are in `tools.vitruv.change.p2wrappers.*`), and it does not see dependencies that are only needed at run time (`testutils.*` and `xtext.xtext.generator` in `generator`). The test-scoped `junit-jupiter-params` in `views` and `change` keeps a compile-scoped dependency of `tools.vitruv.change.utils` off the compile class path.
-- Vitruvius versions are `vitruv.version` and `vitruv-change.version` in the root `pom.xml`; the parent POM is `tools.vitruv:parent`.
-- NeoJoin artifacts (`tools.vitruv.neojoin.model`, `.common`, `.frontend.language`) have the version `neojoin.version` (`0.1.0-SNAPSHOT`, the nightly snapshot of NeoJoin `main`), so the build can change without a change here.
-- The build runs the `requireUpperBoundDeps` rule of the `maven-enforcer-plugin` (root `pom.xml`).
-  It fails when a dependency is resolved to a lower version than one that another dependency asks for (Maven picks the nearest version, not the highest).
-  In that case, manage the version in the root `pom.xml`.
-  Where the `pom.xml` of NeoJoin manages the same artifact, use its version, with one exception that follows the Vitruvius version (the other pins are not managed by NeoJoin):
-  - The Eclipse platform pins (`core.*`, `equinox.*`, `osgi`) are raised together with the Vitruvius version, as `requireUpperBoundDeps` reports.
-  Xtext and Xtend have the same version (2.44.0), which is also the version that `tools.vitruv.change.utils` of the Vitruvius version used here needs (`xtend.lib.macro` 2.44.0).
-- `.github/dependabot.yml` ignores `org.eclipse.xtext:*` (Xtend is in this group since 2.40), because Dependabot would raise Xtext above the version that NeoJoin and Vitruvius use.
-  Dependabot does not propose an ignored update again.
-  Trigger for Xtext: when NeoJoin or the Vitruvius version raises its Xtext version, change the versions here, run `./mvnw verify`, raise the Eclipse platform pins that the enforcer reports and revisit the rule.
+Dependabot proposes Maven and GitHub Actions updates daily (`.github/dependabot.yml`); it does not propose an ignored update again, so whoever changes the trigger of an ignore rule revisits the rule. The Vitruvius versions are `vitruv.version` and `vitruv-change.version` in the root `pom.xml`, the NeoJoin artifacts have the version `neojoin.version` (the nightly snapshot of NeoJoin `main`, so the build can change without a change here).
+
+| Dependency                                            | Rule                                                       | Reason                                                                                             | Update trigger                                                                                                                                                |
+| ----------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `org.eclipse.xtext:*` (Xtend has the same group ID)   | ignored in `dependabot.yml`, managed in the root `pom.xml` | The same Xtext version as NeoJoin; `tools.vitruv.change.utils` needs a matching `xtend.lib.macro`. | NeoJoin or the Vitruvius version raises its Xtext version: change it here, run `./mvnw verify` and raise the Eclipse platform pins that the enforcer reports. |
+| Eclipse platform (`core.*`, `equinox.common`, `osgi`) | managed in the root `pom.xml`                              | `requireUpperBoundDeps`: the Xtext and Vitruvius dependencies ask for these versions.              | Raised with Xtext or the Vitruvius version, as the enforcer reports.                                                                                          |
+
+* **Versions:** the enforcer rule `requireUpperBoundDeps` fails the build when Maven picks a lower version (the nearest in the tree) than another dependency asks for: manage the version in the root `pom.xml`. Where the `pom.xml` of NeoJoin manages the same artifact, use its version; the Eclipse platform pins follow the Vitruvius version instead.
+* **Declaring dependencies:** every module declares the libraries whose classes its code imports and no others. `./mvnw dependency:analyze` reports `tools.vitruv.framework.p2wrappers.*` as unused, because the same classes are in `tools.vitruv.change.p2wrappers.*`, and it does not see dependencies that are only needed at run time. The reasons for declarations that look odd are in the POM comments.
 
 ## Issues and Pull Requests
 

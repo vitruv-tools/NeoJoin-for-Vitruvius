@@ -170,6 +170,7 @@
         <artifactId>org.eclipse.emf.common</artifactId>
         <version>2.46.0</version>
       </dependency>
+      <!-- used by generator; keep it compatible with the Eclipse platform pins (requireUpperBoundDeps) -->
       <dependency>
         <groupId>org.eclipse.emf</groupId>
         <artifactId>org.eclipse.emf.codegen.ecore</artifactId>
@@ -195,6 +196,7 @@
         <artifactId>org.eclipse.emf.mwe2.runtime</artifactId>
         <version>2.27.0</version>
       </dependency>
+      <!-- used by generator; keep it compatible with the Eclipse platform pins (requireUpperBoundDeps) -->
       <dependency>
         <groupId>org.eclipse.jdt</groupId>
         <artifactId>org.eclipse.jdt.core</artifactId>
@@ -231,12 +233,13 @@
         <artifactId>org.eclipse.osgi</artifactId>
         <version>3.24.300</version>
       </dependency>
-      <!-- Xtext 2.44, like NeoJoin; tools.vitruv.change.utils 4.0.1 also needs xtend.lib.macro 2.44.0. Raise together with NeoJoin and the Vitruvius version. -->
+      <!-- used by generator; keep it compatible with the Eclipse platform pins (requireUpperBoundDeps) -->
       <dependency>
         <groupId>org.eclipse.platform</groupId>
         <artifactId>org.eclipse.text</artifactId>
         <version>3.14.500</version>
       </dependency>
+      <!-- the Xtext version of NeoJoin; tools.vitruv.change.utils needs a matching xtend.lib.macro. Raise it together with NeoJoin and the Vitruvius version. -->
       <dependency>
         <groupId>org.eclipse.xtext</groupId>
         <artifactId>org.eclipse.xtext</artifactId>

@@ -18,9 +18,9 @@ updates:
   commit-message:
     prefix: "Maven"
     include: "scope"
-  # Xtext has to match the version of NeoJoin and of the Vitruvius version (tools.vitruv.change.utils 4.0.1 needs
-  # xtend.lib.macro 2.44.0). Trigger: NeoJoin or the Vitruvius version raises its Xtext version, then revisit this rule
-  # together with the Eclipse platform pins that requireUpperBoundDeps reports.
+  # Xtext has to match the version that NeoJoin and the Vitruvius version use (tools.vitruv.change.utils needs a
+  # matching xtend.lib.macro). Trigger: NeoJoin or the Vitruvius version raises its Xtext version, then revisit this
+  # rule together with the Eclipse platform pins that requireUpperBoundDeps reports.
   ignore:
   - dependency-name: "org.eclipse.xtext:*"
   groups:
