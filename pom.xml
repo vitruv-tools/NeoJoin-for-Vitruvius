@@ -37,12 +37,12 @@
   <!-- Properties -->
   <properties>
     <maven.compiler.release>21</maven.compiler.release>
-    <maven.compiler.source>21</maven.compiler.source>
-    <maven.compiler.target>21</maven.compiler.target>
     <sonar.organization>vitruv-tools</sonar.organization>
     <vitruv.version>4.0.1</vitruv.version>
     <vitruv-change.version>4.0.1</vitruv-change.version>
     <neojoin.version>0.1.0-SNAPSHOT</neojoin.version>
+    <!-- empty default: JaCoCo (profile coverage) fills it, and the surefire argLine of the modules appends to it -->
+    <argLine></argLine>
   </properties>
 
   <!-- Modules -->
@@ -78,11 +78,6 @@
       </dependency>
       <dependency>
         <groupId>tools.vitruv</groupId>
-        <artifactId>tools.vitruv.change.interaction.model</artifactId>
-        <version>${vitruv-change.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>tools.vitruv</groupId>
         <artifactId>tools.vitruv.change.propagation</artifactId>
         <version>${vitruv-change.version}</version>
       </dependency>
@@ -94,11 +89,6 @@
       <dependency>
         <groupId>tools.vitruv</groupId>
         <artifactId>tools.vitruv.change.testutils.core</artifactId>
-        <version>${vitruv-change.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>tools.vitruv</groupId>
-        <artifactId>tools.vitruv.change.testutils.integration</artifactId>
         <version>${vitruv-change.version}</version>
       </dependency>
       <dependency>
@@ -133,26 +123,11 @@
       </dependency>
       <dependency>
         <groupId>tools.vitruv</groupId>
-        <artifactId>tools.vitruv.framework.p2wrappers.javautils</artifactId>
-        <version>${vitruv.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>tools.vitruv</groupId>
         <artifactId>tools.vitruv.framework.views</artifactId>
-        <version>${vitruv.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>tools.vitruv</groupId>
-        <artifactId>tools.vitruv.framework.vsum</artifactId>
         <version>${vitruv.version}</version>
       </dependency>
 
       <!-- NeoJoin dependencies -->
-      <dependency>
-        <groupId>tools.vitruv</groupId>
-        <artifactId>tools.vitruv.neojoin.transformation.emf</artifactId>
-        <version>${neojoin.version}</version>
-      </dependency>
       <dependency>
         <groupId>tools.vitruv</groupId>
         <artifactId>tools.vitruv.neojoin.common</artifactId>
@@ -171,11 +146,6 @@
 
       <!-- External dependencies. The Eclipse platform pins (core.*, equinox.*, osgi) follow the Vitruvius version: raise them with it, as reported by requireUpperBoundDeps. -->
       <dependency>
-        <groupId>com.google.code.gson</groupId>
-        <artifactId>gson</artifactId>
-        <version>2.15.0</version>
-      </dependency>
-      <dependency>
         <groupId>com.google.guava</groupId>
         <artifactId>guava</artifactId>
         <version>33.7.2-jre</version>
@@ -187,23 +157,8 @@
       </dependency>
       <dependency>
         <groupId>gg.jte</groupId>
-        <artifactId>jte</artifactId>
-        <version>3.2.5</version>
-      </dependency>
-      <dependency>
-        <groupId>gg.jte</groupId>
         <artifactId>jte-runtime</artifactId>
         <version>3.2.5</version>
-      </dependency>
-      <dependency>
-        <groupId>net.java.dev.jna</groupId>
-        <artifactId>jna</artifactId>
-        <version>5.19.1</version>
-      </dependency>
-      <dependency>
-        <groupId>org.antlr</groupId>
-        <artifactId>antlr-runtime</artifactId>
-        <version>3.2</version>
       </dependency>
       <dependency>
         <groupId>org.apache.commons</groupId>
@@ -211,14 +166,14 @@
         <version>1.12.0</version>
       </dependency>
       <dependency>
-        <groupId>org.apache.logging.log4j</groupId>
-        <artifactId>log4j-core</artifactId>
-        <version>2.26.1</version>
-      </dependency>
-      <dependency>
         <groupId>org.eclipse.emf</groupId>
         <artifactId>org.eclipse.emf.common</artifactId>
         <version>2.46.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.emf</groupId>
+        <artifactId>org.eclipse.emf.codegen.ecore</artifactId>
+        <version>2.37.0</version>
       </dependency>
       <dependency>
         <groupId>org.eclipse.emf</groupId>
@@ -232,8 +187,18 @@
       </dependency>
       <dependency>
         <groupId>org.eclipse.emf</groupId>
+        <artifactId>org.eclipse.emf.mwe2.lib</artifactId>
+        <version>2.27.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.emf</groupId>
         <artifactId>org.eclipse.emf.mwe2.runtime</artifactId>
         <version>2.27.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.jdt</groupId>
+        <artifactId>org.eclipse.jdt.core</artifactId>
+        <version>3.44.0</version>
       </dependency>
       <dependency>
         <groupId>org.eclipse.platform</groupId>
@@ -255,7 +220,7 @@
         <artifactId>org.eclipse.core.runtime</artifactId>
         <version>3.35.0</version>
       </dependency>
-      <!-- required to mitigate Eclipse dependency signing problems -->
+      <!-- the version that org.eclipse.core.resources asks for (Xtext asks for a lower one); see requireUpperBoundDeps -->
       <dependency>
         <groupId>org.eclipse.platform</groupId>
         <artifactId>org.eclipse.equinox.common</artifactId>
@@ -263,19 +228,14 @@
       </dependency>
       <dependency>
         <groupId>org.eclipse.platform</groupId>
-        <artifactId>org.eclipse.equinox.registry</artifactId>
-        <version>3.12.600</version>
-      </dependency>
-      <dependency>
-        <groupId>org.eclipse.platform</groupId>
         <artifactId>org.eclipse.osgi</artifactId>
         <version>3.24.300</version>
       </dependency>
-      <!-- Xtext 2.44 instead of NeoJoin's 2.42.0: tools.vitruv.change.utils 4.0.1 needs xtend.lib.macro 2.44.0. Raise together with the Vitruvius version. -->
+      <!-- Xtext 2.44, like NeoJoin; tools.vitruv.change.utils 4.0.1 also needs xtend.lib.macro 2.44.0. Raise together with NeoJoin and the Vitruvius version. -->
       <dependency>
-        <groupId>org.eclipse.xtend</groupId>
-        <artifactId>org.eclipse.xtend.lib</artifactId>
-        <version>2.44.0</version>
+        <groupId>org.eclipse.platform</groupId>
+        <artifactId>org.eclipse.text</artifactId>
+        <version>3.14.500</version>
       </dependency>
       <dependency>
         <groupId>org.eclipse.xtext</groupId>
@@ -306,11 +266,6 @@
         <groupId>org.eclipse.xtext</groupId>
         <artifactId>org.eclipse.xtext.xtext.generator</artifactId>
         <version>2.44.0</version>
-      </dependency>
-      <dependency>
-        <groupId>org.jetbrains</groupId>
-        <artifactId>annotations</artifactId>
-        <version>26.1.0</version>
       </dependency>
       <dependency>
         <groupId>org.jspecify</groupId>
@@ -345,11 +300,6 @@
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-dependency-plugin</artifactId>
           <version>3.11.0</version>
-        </plugin>
-        <plugin>
-          <groupId>org.apache.maven.plugins</groupId>
-          <artifactId>maven-surefire-plugin</artifactId>
-          <version>3.5.6</version>
         </plugin>
       </plugins>
     </pluginManagement>
