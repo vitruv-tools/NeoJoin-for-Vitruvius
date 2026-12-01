@@ -24,9 +24,9 @@ updates:
   ignore:
   - dependency-name: "org.eclipse.xtext:*"
   groups:
-    ecore:
+    emf: # the EMF libraries have to move together: emf.ecore asks for the matching emf.common (requireUpperBoundDeps)
       patterns:
-      - "org.eclipse.emf:org.eclipse.emf.ecore*"
+      - "org.eclipse.emf:*"
     jte:
       patterns:
       - "gg.jte:*"
