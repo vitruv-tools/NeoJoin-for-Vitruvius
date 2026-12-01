@@ -63,44 +63,34 @@ public class ConformingMetamodelChangePropagationSpecification
             EditableCorrespondenceModelView<Correspondence> correspondences,
             ResourceAccess resourceAccess) {
         switch (eChange) {
-            case CreateEObject<EObject> ignored:
+            case CreateEObject<EObject> ignored -> {
                 // Is handled by inserting changes.
-                break;
-            case DeleteEObject<EObject> deleteEObject:
+            }
+            case DeleteEObject<EObject> deleteEObject ->
                 deleteEObject(deleteEObject, correspondences);
-                break;
-            case InsertRootEObject<EObject> insertRootEObject:
+            case InsertRootEObject<EObject> insertRootEObject ->
                 insertRootEObject(insertRootEObject, correspondences, resourceAccess);
-                break;
-            case RemoveRootEObject<EObject> removeRootEObject:
+            case RemoveRootEObject<EObject> removeRootEObject ->
                 removeRootEObject(removeRootEObject, correspondences, resourceAccess);
-                break;
-            case UnsetFeature<EObject, ?> unsetFeature:
+            case UnsetFeature<EObject, ?> unsetFeature ->
                 unsetFeature(unsetFeature, correspondences, resourceAccess);
-                break;
-            case InsertEAttributeValue<EObject, ?> insertEAttributeValue:
+            case InsertEAttributeValue<EObject, ?> insertEAttributeValue ->
                 insertEAttributeValue(insertEAttributeValue, correspondences, resourceAccess);
-                break;
-            case RemoveEAttributeValue<EObject, ?> removeEAttributeValue:
+            case RemoveEAttributeValue<EObject, ?> removeEAttributeValue ->
                 removeEAttributeValue(removeEAttributeValue, correspondences, resourceAccess);
-                break;
-            case ReplaceSingleValuedEAttribute<EObject, ?> replaceSingleValuedEAttribute:
+            case ReplaceSingleValuedEAttribute<EObject, ?> replaceSingleValuedEAttribute ->
                 replaceSingleValuedEAttribute(
-                        replaceSingleValuedEAttribute, correspondences, resourceAccess);
-                break;
-            case InsertEReference<EObject> insertEReference:
+                    replaceSingleValuedEAttribute, correspondences, resourceAccess);
+            case InsertEReference<EObject> insertEReference ->
                 insertEReference(insertEReference, correspondences, resourceAccess);
-                break;
-            case RemoveEReference<EObject> removeEReference:
+            case RemoveEReference<EObject> removeEReference ->
                 removeEReference(removeEReference, correspondences, resourceAccess);
-                break;
-            case ReplaceSingleValuedEReference<EObject> replaceSingleValuedEReference:
+            case ReplaceSingleValuedEReference<EObject> replaceSingleValuedEReference ->
                 replaceSingleValuedEReference(
-                        replaceSingleValuedEReference, correspondences, resourceAccess);
-                break;
-            default:
+                    replaceSingleValuedEReference, correspondences, resourceAccess);
+            default ->
                 throw new UnsupportedOperationException(
-                        "Change type not supported: " + eChange.getClass());
+                    "Change type not supported: " + eChange.getClass());
         }
     }
 

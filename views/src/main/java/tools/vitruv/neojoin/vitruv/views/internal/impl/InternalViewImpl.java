@@ -65,8 +65,8 @@ public class InternalViewImpl implements AutoCloseable {
         List<EChange<EObject>> reorderedChanges = new ArrayList<>(changes);
 
         int numberOfDeletionsToReorder = 0;
-        for (int index = reorderedChanges.size() - 1; index >= 0; index--) {
-            if (reorderedChanges.get(index) instanceof DeleteEObject<EObject>) {
+        for (var change : reorderedChanges.reversed()) {
+            if (change instanceof DeleteEObject<EObject>) {
                 numberOfDeletionsToReorder += 1;
             } else {
                 break;

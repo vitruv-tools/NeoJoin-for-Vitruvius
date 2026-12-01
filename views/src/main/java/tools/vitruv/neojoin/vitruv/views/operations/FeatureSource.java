@@ -83,9 +83,6 @@ public class FeatureSource implements FeatureOriginOperation {
                 ValueUpdateBinding.remove(list, removed, index);
                 object = removed;
             }
-            default ->
-                    throw new IllegalArgumentException(
-                            "Unsupported value update type: " + value.getClass().getSimpleName());
         }
 
         if (isSourceFeatureAContainmentFeature && object instanceof EObject eObject) {

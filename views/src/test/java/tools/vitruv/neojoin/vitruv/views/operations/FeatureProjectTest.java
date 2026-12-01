@@ -84,7 +84,7 @@ class FeatureProjectTest extends AbstractOperationTest {
         assertEquals(42, simple.eGet(numberAttribute));
         assertEquals(simple, result.viewSubjectObject());
         assertEquals(1, result.originSubjectObjects().size());
-        assertEquals(store, result.originSubjectObjects().get(0));
+        assertEquals(store, result.originSubjectObjects().getFirst());
     }
 
     @Test
@@ -119,7 +119,7 @@ class FeatureProjectTest extends AbstractOperationTest {
         assertFalse(simple.eIsSet(numberAttribute));
         assertEquals(simple, result.viewSubjectObject());
         assertEquals(1, result.originSubjectObjects().size());
-        assertEquals(store, result.originSubjectObjects().get(0));
+        assertEquals(store, result.originSubjectObjects().getFirst());
     }
 
     @Test
@@ -158,7 +158,7 @@ class FeatureProjectTest extends AbstractOperationTest {
         assertEquals(List.of(1, 2, 3), simple.eGet(numberAttribute));
         assertEquals(simple, result.viewSubjectObject());
         assertEquals(1, result.originSubjectObjects().size());
-        assertEquals(store, result.originSubjectObjects().get(0));
+        assertEquals(store, result.originSubjectObjects().getFirst());
     }
 
     @Test
@@ -205,7 +205,7 @@ class FeatureProjectTest extends AbstractOperationTest {
         assertEquals(mappedObjects, simple.eGet(mappedReference));
         assertEquals(simple, result.viewSubjectObject());
         assertEquals(1, result.originSubjectObjects().size());
-        assertEquals(store, result.originSubjectObjects().get(0));
+        assertEquals(store, result.originSubjectObjects().getFirst());
     }
 
     @Test
@@ -213,7 +213,7 @@ class FeatureProjectTest extends AbstractOperationTest {
         // Origin Setup
         EPackage metamodel = models.getPackage(Model.RESTAURANT);
         EClass restaurantClass = DynamicModels.getEClass(metamodel, "Restaurant");
-        EObject restaurant = context.getOriginObjects(restaurantClass).get(0);
+        EObject restaurant = context.getOriginObjects(restaurantClass).getFirst();
         EStructuralFeature numEmployees = restaurantClass.getEStructuralFeature("numEmployees");
 
         // ViewType Setup
@@ -339,7 +339,7 @@ class FeatureProjectTest extends AbstractOperationTest {
         // Origin Setup
         EPackage metamodel = models.getPackage(Model.RESTAURANT);
         EClass restaurantClass = DynamicModels.getEClass(metamodel, "Restaurant");
-        EObject restaurant = context.getOriginObjects(restaurantClass).get(0);
+        EObject restaurant = context.getOriginObjects(restaurantClass).getFirst();
 
         // ViewType Setup
         EPackage viewType = DynamicModels.createEPackage();
