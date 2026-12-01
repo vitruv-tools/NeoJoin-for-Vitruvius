@@ -14,20 +14,15 @@
   <description>Change propagation between views of NeoJoin view types and the model for the IDs of view elements.</description>
 
   <dependencies>
+    <!-- NeoJoin dependencies -->
     <dependency>
       <groupId>${project.groupId}</groupId>
       <artifactId>tools.vitruv.neojoin.vitruv.views</artifactId>
       <version>${project.version}</version>
     </dependency>
-
-    <!-- NeoJoin dependencies -->
     <dependency>
       <groupId>tools.vitruv</groupId>
       <artifactId>tools.vitruv.neojoin.common</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>tools.vitruv</groupId>
-      <artifactId>tools.vitruv.neojoin.frontend.language</artifactId>
     </dependency>
 
     <!-- Vitruvius dependencies -->
@@ -49,10 +44,6 @@
     </dependency>
     <dependency>
       <groupId>tools.vitruv</groupId>
-      <artifactId>tools.vitruv.framework.vsum</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>tools.vitruv</groupId>
       <artifactId>tools.vitruv.change.correspondence</artifactId>
     </dependency>
     <dependency>
@@ -61,29 +52,21 @@
     </dependency>
     <dependency>
       <groupId>tools.vitruv</groupId>
+      <artifactId>tools.vitruv.change.interaction</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>tools.vitruv</groupId>
+      <artifactId>tools.vitruv.change.utils</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>tools.vitruv</groupId>
       <artifactId>tools.vitruv.dsls.reactions.runtime</artifactId>
-    </dependency>
-
-    <!-- Vitruvius test dependencies -->
-    <dependency>
-      <groupId>tools.vitruv</groupId>
-      <artifactId>tools.vitruv.change.testutils.core</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>tools.vitruv</groupId>
-      <artifactId>tools.vitruv.change.testutils.metamodels</artifactId>
-      <scope>test</scope>
     </dependency>
 
     <!-- external compile dependencies -->
     <dependency>
       <groupId>org.eclipse.emf</groupId>
       <artifactId>org.eclipse.emf.ecore</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.eclipse.xtext</groupId>
-      <artifactId>org.eclipse.xtext.xbase.lib</artifactId>
     </dependency>
     <dependency>
       <groupId>com.google.guava</groupId>
@@ -93,34 +76,22 @@
       <groupId>org.eclipse.emf</groupId>
       <artifactId>org.eclipse.emf.common</artifactId>
     </dependency>
-    <dependency>
-      <groupId>org.eclipse.xtend</groupId>
-      <artifactId>org.eclipse.xtend.lib</artifactId>
-    </dependency>
+
+    <!-- external test dependencies -->
     <dependency>
       <groupId>org.eclipse.emf</groupId>
       <artifactId>org.eclipse.emf.ecore.xmi</artifactId>
+      <scope>test</scope>
     </dependency>
-
-    <!-- external test dependencies -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter-api</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- tools.vitruv.change.utils has this dependency with compile scope; the test scope here keeps it off the compile class path -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter-params</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.junit.platform</groupId>
-      <artifactId>junit-platform-commons</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.junit.platform</groupId>
-      <artifactId>junit-platform-launcher</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -130,20 +101,11 @@
     </dependency>
 
     <!-- p2 compile dependencies -->
+    <!-- the classes are also in the artifact tools.vitruv.change.p2wrappers.emfcompare (the same package in both), which makes
+         dependency:analyze report this dependency as unused; tools.vitruv.framework.views brings this one -->
     <dependency>
       <groupId>tools.vitruv</groupId>
       <artifactId>tools.vitruv.framework.p2wrappers.emfcompare</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>tools.vitruv</groupId>
-      <artifactId>tools.vitruv.framework.p2wrappers.emfutils</artifactId>
-    </dependency>
-
-    <!-- p2 test dependencies -->
-    <dependency>
-      <groupId>tools.vitruv</groupId>
-      <artifactId>tools.vitruv.framework.p2wrappers.javautils</artifactId>
-      <scope>test</scope>
     </dependency>
   </dependencies>
 
@@ -156,12 +118,6 @@
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>exec-maven-plugin</artifactId>
-        <executions>
-          <execution>
-            <id>execute-mwe2-generate</id>
-            <phase>generate-sources</phase>
-          </execution>
-        </executions>
       </plugin>
       <plugin>
         <artifactId>maven-jar-plugin</artifactId>
@@ -190,7 +146,8 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
-          <argLine>-javaagent:${org.mockito:mockito-core:jar}</argLine>
+          <!-- registers the Mockito agent; @{argLine} keeps the JaCoCo agent of the profile coverage (the root POM defines an empty argLine for builds without it) -->
+          <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
         </configuration>
       </plugin>
     </plugins>

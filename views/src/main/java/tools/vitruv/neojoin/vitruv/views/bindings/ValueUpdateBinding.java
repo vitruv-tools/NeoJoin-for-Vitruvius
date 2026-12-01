@@ -2,7 +2,7 @@ package tools.vitruv.neojoin.vitruv.views.bindings;
 
 import java.util.List;
 
-public interface ValueUpdateBinding {
+public sealed interface ValueUpdateBinding {
     static <T> void insert(List<T> list, T inserted, int index) {
         if (index != -1) {
             if (index >= list.size() || list.get(index) != inserted) {

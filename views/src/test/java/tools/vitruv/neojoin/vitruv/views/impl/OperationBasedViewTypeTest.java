@@ -306,7 +306,7 @@ class OperationBasedViewTypeTest {
                     PInterface interface3 = pcm.Interface();
                     repository.getInterfaces().add(interface3);
 
-                    Component component1 = repository.getComponents().get(0);
+                    Component component1 = repository.getComponents().getFirst();
                     component1.setProvidedInterface(interface1);
 
                     Component component2 = repository.getComponents().get(1);
@@ -325,7 +325,7 @@ class OperationBasedViewTypeTest {
                     DynamicModels.getList(root, viewInterfaceContainment).add(interface3);
 
                     EObject component1 =
-                            DynamicModels.getList(root, viewComponentContainment).get(0);
+                            DynamicModels.getList(root, viewComponentContainment).getFirst();
                     component1.eSet(viewComponent2InterfaceReference, interface1);
 
                     EObject component2 =

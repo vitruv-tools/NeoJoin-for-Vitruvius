@@ -1,7 +1,5 @@
 package tools.vitruv.neojoin.vitruv.generator;
 
-import com.google.j2objc.annotations.UsedByReflection;
-
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.plugin.EcorePlugin;
 import org.eclipse.emf.ecore.resource.ResourceSet;
@@ -20,6 +18,7 @@ import java.util.stream.Stream;
 /**
  * Useful replacement for the standard {@link EcoreGenerator} for when not all metamodels are known
  * at the time of writing the build description. Can be used nearly as a drop-in replacement.
+ * MWE2 sets the properties through the setters by reflection.
  */
 public class AggregateEcoreGenerator implements IWorkflowComponent {
     private final List<EcoreGenerator> generators = new ArrayList<>();
@@ -29,17 +28,14 @@ public class AggregateEcoreGenerator implements IWorkflowComponent {
     private Boolean generateCustomClasses;
     private ResourceSet resourceSet;
 
-    @UsedByReflection
     public void setGenModels(String genModels) {
         this.genModels = genModels;
     }
 
-    @UsedByReflection
     public void setSrcPath(String srcPath) {
         this.srcPath = srcPath;
     }
 
-    @UsedByReflection
     public void setGenerateCustomClasses(Boolean generateCustomClasses) {
         this.generateCustomClasses = generateCustomClasses;
     }
@@ -48,7 +44,6 @@ public class AggregateEcoreGenerator implements IWorkflowComponent {
         return resourceSet == null ? new ResourceSetImpl() : resourceSet;
     }
 
-    @UsedByReflection
     public void setResourceSet(ResourceSet resourceSet) {
         this.resourceSet = resourceSet;
     }

@@ -29,10 +29,6 @@
     </dependency>
     <dependency>
       <groupId>tools.vitruv</groupId>
-      <artifactId>tools.vitruv.change.correspondence</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>tools.vitruv</groupId>
       <artifactId>tools.vitruv.change.utils</artifactId>
     </dependency>
 
@@ -65,38 +61,22 @@
       <groupId>org.eclipse.emf</groupId>
       <artifactId>org.eclipse.emf.common</artifactId>
     </dependency>
-    <dependency>
-      <groupId>org.eclipse.xtend</groupId>
-      <artifactId>org.eclipse.xtend.lib</artifactId>
-    </dependency>
+
+    <!-- external test dependencies -->
     <dependency>
       <groupId>org.eclipse.emf</groupId>
       <artifactId>org.eclipse.emf.ecore.xmi</artifactId>
+      <scope>test</scope>
     </dependency>
-    <dependency>
-      <groupId>org.apache.commons</groupId>
-      <artifactId>commons-text</artifactId>
-    </dependency>
-
-    <!-- external test dependencies -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter-api</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- tools.vitruv.change.utils has this dependency with compile scope; the test scope here keeps it off the compile class path -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter-params</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.junit.platform</groupId>
-      <artifactId>junit-platform-commons</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.junit.platform</groupId>
-      <artifactId>junit-platform-launcher</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -106,20 +86,11 @@
     </dependency>
 
     <!-- p2 compile dependencies -->
-    <dependency>
-      <groupId>tools.vitruv</groupId>
-      <artifactId>tools.vitruv.framework.p2wrappers.emfcompare</artifactId>
-    </dependency>
+    <!-- the classes are also in the artifact tools.vitruv.change.p2wrappers.emfutils (the same package in both), which makes
+         dependency:analyze report this dependency as unused; tools.vitruv.framework.views brings this one -->
     <dependency>
       <groupId>tools.vitruv</groupId>
       <artifactId>tools.vitruv.framework.p2wrappers.emfutils</artifactId>
-    </dependency>
-
-    <!-- p2 test dependencies -->
-    <dependency>
-      <groupId>tools.vitruv</groupId>
-      <artifactId>tools.vitruv.framework.p2wrappers.javautils</artifactId>
-      <scope>test</scope>
     </dependency>
   </dependencies>
 
@@ -143,7 +114,8 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
-          <argLine>-javaagent:${org.mockito:mockito-core:jar}</argLine>
+          <!-- registers the Mockito agent; @{argLine} keeps the JaCoCo agent of the profile coverage (the root POM defines an empty argLine for builds without it) -->
+          <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
         </configuration>
       </plugin>
     </plugins>

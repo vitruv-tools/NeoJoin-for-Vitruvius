@@ -15,7 +15,7 @@ The [Methodologist Template](https://github.com/vitruv-tools/Methodologist-Templ
 The generator cannot invert Xbase expressions automatically.
 If inversion is needed, extend the generated view type and provide the inversion (see [Generated Code](#generated-code)).
 
-Requirements: Java 21 and Maven (the repository contains the Maven wrapper `./mvnw`).
+Requirements: JDK 21+ and Maven (the repository contains the Maven wrapper `./mvnw`).
 The implementation builds on Vitruvius (`tools.vitruv.framework.views` and the `tools.vitruv.change.*` artifacts); the Vitruvius version is set in the root `pom.xml`.
 NeoJoin for Vitruvius has no release; it is published as snapshot, see [Build](#build).
 

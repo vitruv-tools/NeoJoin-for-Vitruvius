@@ -87,7 +87,7 @@ class JoinTest extends AbstractOperationTest {
         // Assertions
         verify(originOperation, times(1)).doPut(eq(change), any(), eq(context));
         assertEquals(2, result.originObjects().size());
-        assertEquals(createdRestaurant, result.originObjects().get(0));
+        assertEquals(createdRestaurant, result.originObjects().getFirst());
         assertEquals(storeClass, result.originObjects().get(1).eClass());
         assertTrue(correspondences.correspond(result.originObjects(), created));
     }

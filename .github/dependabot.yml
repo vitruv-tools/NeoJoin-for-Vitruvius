@@ -18,17 +18,15 @@ updates:
   commit-message:
     prefix: "Maven"
     include: "scope"
-  # Xtext has to stay at 2.44 until the Vitruvius version is raised (tools.vitruv.change.utils 4.0.1 needs
-  # xtend.lib.macro 2.44.0; NeoJoin pins 2.42.0). Trigger: raise the Vitruvius version, then revisit this rule
-  # together with the Eclipse platform pins that requireUpperBoundDeps reports.
+  # Xtext has to match the version that NeoJoin and the Vitruvius version use (tools.vitruv.change.utils needs a
+  # matching xtend.lib.macro). Trigger: NeoJoin or the Vitruvius version raises its Xtext version, then revisit this
+  # rule together with the Eclipse platform pins that requireUpperBoundDeps reports.
   ignore:
   - dependency-name: "org.eclipse.xtext:*"
-  - dependency-name: "org.eclipse.xtend:*"
-  - dependency-name: "org.antlr:antlr-runtime" # Xtext 2.42 (NeoJoin's language) requires the ANTLR runtime [3.2.0,3.2.1); its generated parsers use Token.EOF_TOKEN, which 3.5 removed
   groups:
-    ecore:
+    emf: # the EMF libraries have to move together: emf.ecore asks for the matching emf.common (requireUpperBoundDeps)
       patterns:
-      - "org.eclipse.emf:org.eclipse.emf.ecore*"
+      - "org.eclipse.emf:*"
     jte:
       patterns:
       - "gg.jte:*"
