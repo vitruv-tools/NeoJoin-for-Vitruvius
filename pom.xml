@@ -237,7 +237,7 @@
       <dependency>
         <groupId>org.eclipse.platform</groupId>
         <artifactId>org.eclipse.text</artifactId>
-        <version>3.14.500</version>
+        <version>3.14.800</version>
       </dependency>
       <!-- the Xtext version of NeoJoin; tools.vitruv.change.utils needs a matching xtend.lib.macro. Raise it together with NeoJoin and the Vitruvius version. -->
       <dependency>
