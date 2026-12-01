@@ -65,7 +65,7 @@ The `exec-maven-plugin` runs `change/workflow/generate.mwe2` in the phase `gener
 
 ## Build
 
-Requirements: JDK 21 (`maven.compiler.release` in the root `pom.xml`).
+Requirements: JDK 21 or later (`maven.compiler.release` in the root `pom.xml`).
 
 ```sh
 ./mvnw verify                                     # build and test all modules
