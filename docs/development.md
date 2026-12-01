@@ -123,8 +123,7 @@ This repository has no release, only snapshots on the Maven Central snapshot rep
 - The build runs the `requireUpperBoundDeps` rule of the `maven-enforcer-plugin` (root `pom.xml`).
   It fails when a dependency is resolved to a lower version than one that another dependency asks for (Maven picks the nearest version, not the highest).
   In that case, manage the version in the root `pom.xml`.
-  Where the `pom.xml` of NeoJoin manages the same artifact, use its version, with two exceptions that follow the Vitruvius version (the other pins are not managed by NeoJoin):
-  - Xtext and Xtend are 2.44.0 here (NeoJoin uses 2.42.0), because `tools.vitruv.change.utils` of the Vitruvius version used here needs `xtend.lib.macro` 2.44.0.
+  Where the `pom.xml` of NeoJoin manages the same artifact, use its version, with one exception that follows the Vitruvius version (the other pins are not managed by NeoJoin):
   - The Eclipse platform pins (`core.*`, `equinox.*`, `osgi`) are raised together with the Vitruvius version, as `requireUpperBoundDeps` reports.
 - `.github/dependabot.yml` ignores `org.eclipse.xtext:*` and `org.eclipse.xtend:*`, because Dependabot would raise Xtext above the version that Vitruvius needs, and `org.antlr:antlr-runtime`: NeoJoin's Xtext 2.42 parsers need the 3.2 runtime (3.5 removed `Token.EOF_TOKEN`, which they use).
   Dependabot does not propose an ignored update again.
