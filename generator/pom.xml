@@ -14,7 +14,7 @@
   <description>Xtext build setup and code generators that create a Vitruvius view type for each NeoJoin query.</description>
 
   <dependencies>
-    <!-- Vitruvius dependencies -->
+    <!-- modules of this repository -->
     <dependency>
       <groupId>${project.groupId}</groupId>
       <artifactId>tools.vitruv.neojoin.vitruv.views</artifactId>
@@ -25,6 +25,8 @@
       <artifactId>tools.vitruv.neojoin.vitruv.change</artifactId>
       <version>${project.version}</version>
     </dependency>
+
+    <!-- Vitruvius dependencies -->
     <dependency>
       <groupId>tools.vitruv</groupId>
       <artifactId>tools.vitruv.dsls.common</artifactId>
@@ -52,8 +54,9 @@
       <artifactId>tools.vitruv.neojoin.frontend.language</artifactId>
     </dependency>
 
-    <!-- Eclipse dependencies (the Xtext generator comes first: Maven mediates versions of the same distance by declaration
-         order, and the dependencies of emf.codegen.ecore would otherwise win and fail requireUpperBoundDeps) -->
+    <!-- external dependencies -->
+    <!-- the Xtext generator comes first: Maven mediates versions of the same distance by declaration order, and the
+         dependencies of emf.codegen.ecore would otherwise win and fail requireUpperBoundDeps -->
     <dependency>
       <groupId>org.eclipse.xtext</groupId>
       <artifactId>org.eclipse.xtext.xtext.generator</artifactId>
@@ -102,8 +105,6 @@
       <groupId>org.eclipse.jdt</groupId>
       <artifactId>org.eclipse.jdt.core</artifactId>
     </dependency>
-
-    <!-- Other dependencies -->
     <dependency>
       <groupId>com.google.inject</groupId>
       <artifactId>guice</artifactId>
@@ -116,8 +117,6 @@
       <groupId>org.apache.commons</groupId>
       <artifactId>commons-text</artifactId>
     </dependency>
-
-    <!-- Code Generation dependencies -->
     <dependency>
       <groupId>gg.jte</groupId>
       <artifactId>jte-runtime</artifactId>
@@ -130,7 +129,7 @@
       <scope>test</scope>
     </dependency>
 
-    <!-- JUnit dependencies -->
+    <!-- external test dependencies -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter-api</artifactId>
