@@ -18,18 +18,26 @@ updates:
   commit-message:
     prefix: "Maven"
     include: "scope"
-  # Xtext has to match the version that NeoJoin and the Vitruvius version use (tools.vitruv.change.utils needs a
-  # matching xtend.lib.macro). Trigger: NeoJoin or the Vitruvius version raises its Xtext version, then revisit this
-  # rule together with the Eclipse platform pins that requireUpperBoundDeps reports.
+  # Xtext, EMF Common and Ecore and the other versions shared with NeoJoin come from the NeoJoin BOM: Dependabot
+  # proposes them in the NeoJoin repository only. The Xtext generator, managed here, has the Xtext version of the BOM.
+  # Trigger: the NeoJoin BOM raises Xtext, then raise the generator and the Eclipse platform pins that
+  # requireUpperBoundDeps reports.
   ignore:
   - dependency-name: "org.eclipse.xtext:*"
   groups:
-    emf: # the EMF libraries have to move together: emf.ecore asks for the matching emf.common (requireUpperBoundDeps)
+    emf: # the remaining EMF libraries (codegen, MWE2) depend on the EMF Common and Ecore versions of the NeoJoin BOM
       patterns:
       - "org.eclipse.emf:*"
+    # the Eclipse platform jars and JDT have to come from matching releases (requireUpperBoundDeps)
+    eclipse-platform:
+      patterns:
+      - "org.eclipse.platform:*"
+      - "org.eclipse.jdt:*"
     jte:
       patterns:
       - "gg.jte:*"
     vitruv:
       patterns:
       - "tools.vitruv:*"
+      exclude-patterns: # the NeoJoin artifacts share the group ID, but follow neojoin.version
+      - "tools.vitruv:tools.vitruv.neojoin*"
