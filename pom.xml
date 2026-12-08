@@ -187,7 +187,7 @@
       <dependency>
         <groupId>org.eclipse.jdt</groupId>
         <artifactId>org.eclipse.jdt.core</artifactId>
-        <version>3.44.0</version>
+        <version>3.47.0</version>
       </dependency>
       <dependency>
         <groupId>org.eclipse.platform</groupId>
@@ -215,7 +215,7 @@
       <dependency>
         <groupId>org.eclipse.platform</groupId>
         <artifactId>org.eclipse.text</artifactId>
-        <version>3.14.500</version>
+        <version>3.14.800</version>
       </dependency>
       <!-- the Xtext version of the NeoJoin BOM, which manages the Xtext libraries -->
       <dependency>
