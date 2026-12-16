@@ -170,7 +170,14 @@
       <dependency>
         <groupId>org.eclipse.emf</groupId>
         <artifactId>org.eclipse.emf.codegen.ecore</artifactId>
-        <version>2.37.0</version>
+        <!-- at least 2.42.0, the first version that reads genmodels with complianceLevel 25.0 -->
+        <version>2.48.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.emf</groupId>
+        <artifactId>org.eclipse.emf.codegen</artifactId>
+        <!-- required by org.eclipse.emf.codegen.ecore (requireUpperBoundDeps) -->
+        <version>2.30.0</version>
       </dependency>
       <!-- MWE2: the version that the Xtext generator asks for (requireUpperBoundDeps) -->
       <dependency>
