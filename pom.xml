@@ -36,7 +36,7 @@
 
   <!-- Properties -->
   <properties>
-    <maven.compiler.release>21</maven.compiler.release>
+    <maven.compiler.release>25</maven.compiler.release>
     <sonar.organization>vitruv-tools</sonar.organization>
     <vitruv.version>4.0.1</vitruv.version>
     <vitruv-change.version>4.0.1</vitruv-change.version>
