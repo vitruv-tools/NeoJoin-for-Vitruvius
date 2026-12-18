@@ -187,35 +187,35 @@
       <dependency>
         <groupId>org.eclipse.jdt</groupId>
         <artifactId>org.eclipse.jdt.core</artifactId>
-        <version>3.44.0</version>
+        <version>3.48.0</version>
       </dependency>
       <dependency>
         <groupId>org.eclipse.platform</groupId>
         <artifactId>org.eclipse.core.expressions</artifactId>
-        <version>3.9.700</version>
+        <version>3.9.800</version>
       </dependency>
       <dependency>
         <groupId>org.eclipse.platform</groupId>
         <artifactId>org.eclipse.core.filesystem</artifactId>
-        <version>1.11.500</version>
+        <version>1.12.0</version>
       </dependency>
       <!-- the NeoJoin BOM manages equinox.common and org.eclipse.osgi in the versions that this version asks for; raising
            it needs a matching change there (requireUpperBoundDeps) -->
       <dependency>
         <groupId>org.eclipse.platform</groupId>
         <artifactId>org.eclipse.core.resources</artifactId>
-        <version>3.24.100</version>
+        <version>3.25.0</version>
       </dependency>
       <dependency>
         <groupId>org.eclipse.platform</groupId>
         <artifactId>org.eclipse.core.runtime</artifactId>
-        <version>3.35.0</version>
+        <version>3.35.100</version>
       </dependency>
       <!-- used by generator; keep it compatible with the Eclipse platform pins (requireUpperBoundDeps) -->
       <dependency>
         <groupId>org.eclipse.platform</groupId>
         <artifactId>org.eclipse.text</artifactId>
-        <version>3.14.500</version>
+        <version>3.14.900</version>
       </dependency>
       <!-- the Xtext version of the NeoJoin BOM, which manages the Xtext libraries -->
       <dependency>
