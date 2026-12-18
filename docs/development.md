@@ -29,6 +29,13 @@ change/     src/main/java/.../change/{correspondence,impl}, src/main/ecore, work
 5. The generated classes use the operations of the `views` module.
    `AggregateEcoreGenerator` replaces the MWE2 `EcoreGenerator` in the workflow of a user module, because the meta-models that the workflow has to generate code for are not known when the workflow is written: it runs one `EcoreGenerator` for each genmodel in a folder.
 
+`GeneratorBackedSourceTypeRegistryInitialization` creates the source types (the Java types that Xbase type-checks the query expressions against) only for the packages whose code the project can see, for Ecore, and for the packages that their classes refer to through super types and feature types (`EMFUtils.getReferencedRootPackages` of NeoJoin).
+A generated package counts as visible if the class of its registered instance (the generated package implementation) is on the class path of the project, and a dynamic package always.
+The genmodel is not used for this decision, because `Metamodel.load` names the package interface of a sub package without the base package of its genmodel (the names of the classes are right).
+The package registry of the build is the global one, which also holds NeoJoin's own grammar package and the Xbase, Xtype, JavaVMTypes and GenModel packages.
+Their code is on the class path of the `xtext-maven-plugin` but not necessarily on that of the project, so creating types for them made the build depend on which libraries the project happened to have ([#34](https://github.com/vitruv-tools/NeoJoin-for-Vitruvius/issues/34)).
+Selecting the packages by the imports of the queries does not work: the registry is shared by all queries of a resource set and built once, when the `xtext-maven-plugin` has loaded only the first query.
+
 Do not edit generated files (`target/generated-sources/**`, the classes of the `view_id` model).
 Change the jte templates or `view_id.ecore` and `view_id.genmodel` and rebuild.
 

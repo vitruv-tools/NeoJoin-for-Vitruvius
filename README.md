@@ -134,7 +134,10 @@ It overrides the three extension points of NeoJoin (the injection module binding
 
 - `IGenerator` is bound to `NeoJoinVitruvGenerator`, which generates the view type class, its expressions class, and the Ecore and genmodel files of the view type meta-model.
 - `QueryModelExpressionTypeConfiguration` is bound to `GeneratedQueryModelExpressionTypeConfiguration`, which names the class holding the Xbase expressions `<Name>ViewTypeExpressions`, makes it package-private and places it in the package of the view type.
-- `SourceTypeRegistryInitialization` is bound to `GeneratorBackedSourceTypeRegistryInitialization`, which uses the generated EMF classes of the source meta-models as the source types if the genmodel of the meta-model is registered (the nsURI-to-genmodel map of `EcorePlugin`) and infers Java classes only for the other source meta-models.
+- `SourceTypeRegistryInitialization` is bound to `GeneratorBackedSourceTypeRegistryInitialization`, which creates source types for the meta-models whose code the project can see (on its class path), for Ecore, and for the meta-models that their classes refer to through super types and feature types.
+  It uses the generated EMF classes of such a meta-model as the source types if its genmodel is registered (the nsURI-to-genmodel map of `EcorePlugin`) and infers Java classes for the other meta-models.
+  If a meta-model refers to one whose generated classes are not on the class path of the project, the build stops with an error that names that meta-model.
+  Meta-models whose code is only on the class path of the generator, such as those of NeoJoin and Xbase themselves, get no source types.
 
 # Build
 
